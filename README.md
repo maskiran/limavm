@@ -26,6 +26,8 @@ Open https://localhost:8080 and accept the local self-signed certificate. The de
 
 For additional desktop VMs, set a different host port when creating each VM, for example `SELKIES_PORT=8081 ./limavm.sh -n ubuntu-web2 -d`.
 
+Ubuntu desktop provisioning copies `ghostty.conf` to `~/.config/ghostty/config.ghostty` in the guest. Edit the repository file to customize future VMs.
+
 ### Selkies settings
 
 Inside the VM, edit `~/.config/selkies/selkies.env` to change the service settings, then run:

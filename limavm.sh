@@ -64,6 +64,10 @@ limactl copy "$SCRIPT_DIR/kiran.zsh-theme" "$NAME:.oh-my-zsh/custom/themes/kiran
 
 if [ "$INSTALL_DESKTOP" = true ]; then
     limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/$OS-desktop.sh"
+    if [ "$OS" = ubuntu ]; then
+        limactl shell --workdir /tmp "$NAME" sh -c 'mkdir -p ~/.config/ghostty'
+        limactl copy "$SCRIPT_DIR/ghostty.conf" "$NAME:.config/ghostty/config.ghostty"
+    fi
     limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/selkies-setup.sh"
     echo "Open https://localhost:$SELKIES_PORT (self-signed certificate)"
 else
