@@ -62,6 +62,11 @@ limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/$OS-setup.sh"
 limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/common-setup.sh"
 limactl copy "$SCRIPT_DIR/kiran.zsh-theme" "$NAME:.oh-my-zsh/custom/themes/kiran.zsh-theme"
 
+# Install Ghostty's terminal capabilities if available on the host.
+if infocmp -x xterm-ghostty >/dev/null 2>&1; then
+    infocmp -x xterm-ghostty | limactl shell --workdir /tmp "$NAME" tic -x -
+fi
+
 if [ "$INSTALL_DESKTOP" = true ]; then
     limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/$OS-desktop.sh"
     if [ "$OS" = ubuntu ]; then
