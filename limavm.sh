@@ -73,3 +73,5 @@ if [ "$INSTALL_DESKTOP" = true ]; then
 else
     echo "Connect with: limactl shell $NAME"
 fi
+
+limactl edit --tty=false --shell /usr/bin/zsh "$NAME"
