@@ -13,39 +13,33 @@ Ubuntu 26.04 LTS and AlmaLinux 10 are the default versions. Use `-v VERSION` to 
 
 The launcher installs development packages, configures a UTF-8 locale, creates a Python virtual environment at `~/.venv`, and configures Zsh with Oh My Zsh and the local `kiran` theme. It uses the existing Lima guest user.
 
-## GNOME desktop VMs
+## Browser desktops
 
-Use `-d` to install the distribution's default GNOME desktop and enable remote login over RDP.
-
-```sh
-./limavm.sh -n ubuntu-desktop -d
-./limavm.sh -n almalinux-desktop -o almalinux -d
-```
-
-Desktop provisioning is intended for the default Ubuntu 26.04 and AlmaLinux 10 templates. During setup, you will be prompted to set your Linux guest account password and separate RDP login credentials.
-
-Install Windows App on macOS. The launcher generates an RDP connection file in the VM directory (for example, `~/.lima/ubuntu-desktop/ubuntu-desktop.rdp`). Open it using:
+Use `-d` to install [Selkies](https://docs.selkies.io/native) with Ghostty on Ubuntu 26.04 or Ptyxis on AlmaLinux 10. The built-in Selkies desktop starts at boot.
 
 ```sh
-open -a "Windows App" ~/.lima/ubuntu-desktop/ubuntu-desktop.rdp
+./limavm.sh -n ubuntu-web -d
+SELKIES_PORT=8081 ./limavm.sh -n alma-web -o almalinux -d
 ```
 
-Authenticate with the RDP credentials, then sign in to GNOME using your Lima guest username and Linux password. The VM uses a locally generated TLS certificate.
+Open https://localhost:8080 and accept the local self-signed certificate. The desktop opens without a password. Anyone who can reach the forwarded port can control the VM, so keep it on localhost.
 
-The generated file includes `use redirection server name:i:1`, which fixes the Windows App black screen during GNOME Remote Login redirection. If creating a connection manually, export its RDP file, set this property to 1, and import the modified file. Windows App can reuse the imported connection.
+For additional desktop VMs, set a different host port when creating each VM, for example `SELKIES_PORT=8081 ./limavm.sh -n ubuntu-web2 -d`.
 
-To run multiple desktop VMs concurrently, give each a distinct host RDP port:
+### Selkies settings
+
+Inside the VM, edit `~/.config/selkies/selkies.env` to change the service settings, then run:
 
 ```sh
-RDP_PORT=3390 ./limavm.sh -n almalinux-desktop -o almalinux -d
+systemctl --user restart selkies.service
 ```
 
-Connect to `localhost:3390` for that VM. RDP uses port 3389 inside each VM and starts automatically when the VM boots.
+The guest port defaults to 8080. If you change it, update the Lima port forwarding configuration to match.
 
 ## Connect or restart
 
 ```sh
 limactl shell ubuntu-kiran
-limactl stop ubuntu-desktop
-limactl start ubuntu-desktop
+limactl stop ubuntu-web
+limactl start ubuntu-web
 ```

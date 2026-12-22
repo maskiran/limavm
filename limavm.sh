@@ -4,8 +4,8 @@ set -eu
 NAME=
 OS=ubuntu
 VERSION=
-DESKTOP=false
-RDP_PORT="${RDP_PORT:-3389}"
+INSTALL_DESKTOP=false
+SELKIES_PORT="${SELKIES_PORT:-8080}"
 
 usage() {
     cat <<'EOF'
@@ -14,10 +14,10 @@ Usage: ./limavm.sh -n NAME [-o OS] [-v VERSION] [-d]
   -n NAME      VM name (required)
   -o OS        ubuntu (default) or almalinux
   -v VERSION   Ubuntu 26.04 or AlmaLinux 10 by default
-  -d           Install GNOME desktop and enable RDP
+  -d           Install Selkies (Ghostty on Ubuntu, Ptyxis on AlmaLinux)
   -h           Show help
 
-Set RDP_PORT to change the host port (default: 3389).
+Set SELKIES_PORT to change the browser port (default: 8080).
 EOF
 }
 
@@ -26,7 +26,7 @@ while getopts "n:o:v:dh" opt; do
         n) NAME="$OPTARG" ;;
         o) OS="$OPTARG" ;;
         v) VERSION="$OPTARG" ;;
-        d) DESKTOP=true ;;
+        d) INSTALL_DESKTOP=true ;;
         h) usage; exit 0 ;;
         *) usage >&2; exit 1 ;;
     esac
@@ -49,11 +49,11 @@ esac
 
 SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
 
-if [ "$DESKTOP" = true ]; then
-    limactl create --name "$NAME" --tty=false --port-forward "$RDP_PORT:3389" "template:$OS-$VERSION"
-else
-    limactl create --name "$NAME" --tty=false "template:$OS-$VERSION"
+set -- create --name "$NAME" --tty=false
+if [ "$INSTALL_DESKTOP" = true ]; then
+    set -- "$@" --port-forward "$SELKIES_PORT:8080"
 fi
+limactl "$@" "template:$OS-$VERSION"
 
 limactl start "$NAME"
 limactl shell "$NAME" sudo hostnamectl set-hostname "$NAME"
@@ -62,18 +62,10 @@ limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/$OS-setup.sh"
 limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/common-setup.sh"
 limactl copy "$SCRIPT_DIR/kiran.zsh-theme" "$NAME:.oh-my-zsh/custom/themes/kiran.zsh-theme"
 
-if [ "$DESKTOP" = true ]; then
+if [ "$INSTALL_DESKTOP" = true ]; then
     limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/$OS-desktop.sh"
-    limactl copy "$SCRIPT_DIR/rdp-setup.sh" "$NAME:/tmp/rdp-setup.sh"
-    limactl shell --tty=true "$NAME" sh /tmp/rdp-setup.sh
-    RDP_FILE="${LIMA_HOME:-$HOME/.lima}/$NAME/$NAME.rdp"
-    cat > "$RDP_FILE" <<EOF
-full address:s:localhost:$RDP_PORT
-screen mode id:i:1
-use redirection server name:i:1
-prompt for credentials:i:1
-EOF
-    echo "Connect using: open -a \"Windows App\" \"$RDP_FILE\""
+    limactl shell --workdir /tmp "$NAME" sh -s < "$SCRIPT_DIR/selkies-setup.sh"
+    echo "Open https://localhost:$SELKIES_PORT (self-signed certificate)"
 else
     echo "Connect with: limactl shell $NAME"
 fi
