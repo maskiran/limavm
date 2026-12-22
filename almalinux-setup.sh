@@ -1,10 +1,9 @@
-sudo yum update -y
-sudo yum install -y zsh git util-linux-user python3.12
-curl -o ohmyzsh.sh -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh
-bash ohmyzsh.sh --unattended
-rm ohmyzsh.sh
-curl -o $HOME/.zshrc -fsSL https://raw.githubusercontent.com/maskiran/setup-mac/refs/heads/main/zshrc
-curl -o $HOME/.oh-my-zsh/custom/themes/kiran.zsh-theme -fsSL https://raw.githubusercontent.com/maskiran/setup-mac/refs/heads/main/kiran.zsh-theme
-sudo chsh -s /usr/bin/zsh $USER
-sudo reboot
+#!/bin/sh
+set -eu
 
+sudo dnf upgrade -y
+sudo dnf install -y \
+    python3 python3-pip iproute curl-minimal git sudo tmux zsh \
+    vim-enhanced tzdata util-linux-user ca-certificates glibc-langpack-en
+
+sudo localectl set-locale LANG=en_US.UTF-8
